@@ -8,6 +8,7 @@ class ApiClient {
   ApiClient({
     required TokenStorage tokenStorage,
     String? baseUrl,
+    void Function()? onSessionExpiree,
   })  : _tokenStorage = tokenStorage,
         _dio = Dio(
           BaseOptions(
@@ -30,6 +31,10 @@ class ApiClient {
           handler.next(options);
         },
         onError: (error, handler) {
+          // 401 hors connexion/inscription : jeton expiré ou périmé → déconnexion.
+          if (error.response?.statusCode == 401 && !error.requestOptions.path.startsWith('/auth/')) {
+            onSessionExpiree?.call();
+          }
           handler.reject(
             DioException(
               requestOptions: error.requestOptions,

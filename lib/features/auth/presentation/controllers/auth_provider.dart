@@ -9,7 +9,11 @@ import 'package:flutter_mobile_prospect_agent/data/repositories/auth_repository.
 final tokenStorageProvider = Provider<TokenStorage>((ref) => TokenStorage());
 
 final apiClientProvider = Provider<ApiClient>((ref) {
-  return ApiClient(tokenStorage: ref.watch(tokenStorageProvider));
+  return ApiClient(
+    tokenStorage: ref.watch(tokenStorageProvider),
+    // Lu au moment du 401 seulement : pas de dépendance circulaire à la construction.
+    onSessionExpiree: () => ref.read(authProvider.notifier).sessionExpiree(),
+  );
 });
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
@@ -146,6 +150,16 @@ class AuthNotifier extends Notifier<AuthState> {
   Future<void> logout() async {
     await _repo.logout();
     state = const AuthState(status: AuthStatus.unauthenticated);
+  }
+
+  static const messageSessionExpiree = 'Votre session a expiré : reconnectez-vous.';
+
+  /// Le serveur a refusé le jeton (expiré, ou numéro changé) : retour à la connexion,
+  /// avec l'explication affichée sur l'écran de connexion. Sans effet si déjà déconnecté.
+  Future<void> sessionExpiree() async {
+    if (state.status != AuthStatus.authenticated) return;
+    await _repo.logout();
+    state = const AuthState(status: AuthStatus.unauthenticated, error: messageSessionExpiree);
   }
 }
 

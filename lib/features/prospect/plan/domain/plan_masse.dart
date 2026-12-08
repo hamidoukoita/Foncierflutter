@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:ui';
 
 import 'package:flutter_mobile_prospect_agent/core/theme/app_colors.dart';
+import 'package:flutter_mobile_prospect_agent/features/prospect/plan/domain/apercu_plan.dart';
 
 /// Géométrie telle qu'enregistrée par le Studio plan de masse :
 /// `{"type":"POLYGON"|"LINE","points":[{"x":..,"y":..}]}` ou `{"type":"POINT","x":..,"y":..}`.
@@ -95,6 +96,9 @@ class PlanElement {
   final bool visible;
   final int zIndex;
 
+  /// Créé par l'import d'un plan SVG : sa forme est déjà dessinée dans le fond importé.
+  final bool importe;
+
   const PlanElement({
     required this.id,
     required this.type,
@@ -102,6 +106,7 @@ class PlanElement {
     this.nom,
     this.visible = true,
     this.zIndex = 0,
+    this.importe = false,
   });
 
   bool get isRoute =>
@@ -146,6 +151,7 @@ class PlanElement {
       geometry: geo,
       visible: json['visible'] as bool? ?? true,
       zIndex: (json['zIndex'] as num?)?.toInt() ?? 0,
+      importe: (json['styleJson'] as String? ?? '').contains('IMPORT_SVG'),
     );
   }
 }
@@ -158,11 +164,18 @@ class PlanMasse {
   /// Message si les éléments (routes, équipements…) n'ont pas pu être chargés.
   final String? elementsError;
 
+  /// Fond importé par la société (voirie, espaces verts, équipements…) et échelle du plan.
+  final ApercuPlan apercu;
+
   const PlanMasse(
       {required this.id,
       this.description,
       this.elements = const [],
-      this.elementsError});
+      this.elementsError,
+      this.apercu = ApercuPlan.vide});
+
+  FondPlan? get fond => apercu.fond;
+  double? get pixelsParMetre => apercu.pixelsParMetre;
 }
 
 /// Statut d'un lot (backend) ramené à 4 familles pour les couleurs et filtres.

@@ -3,6 +3,7 @@ import 'package:flutter_mobile_prospect_agent/core/constants/api_endpoints.dart'
 import 'package:flutter_mobile_prospect_agent/core/network/api_client.dart';
 import 'package:flutter_mobile_prospect_agent/core/network/error_handler.dart';
 import 'package:flutter_mobile_prospect_agent/data/models/auth_models.dart';
+import 'package:flutter_mobile_prospect_agent/features/prospect/plan/domain/apercu_plan.dart';
 import 'package:flutter_mobile_prospect_agent/features/prospect/plan/domain/plan_masse.dart';
 
 class PlanMasseRepository {
@@ -14,6 +15,7 @@ class PlanMasseRepository {
   Future<PlanMasse?> getByProgramme(int programmeId) async {
     int? planId;
     String? description;
+    var apercu = ApercuPlan.vide;
     try {
       final res = await _api.get<Map<String, dynamic>>(ApiEndpoints.planMasseByProgramme(programmeId));
       final parsed = ApiResponse<Map<String, dynamic>>.fromJson(
@@ -24,6 +26,7 @@ class PlanMasseRepository {
       if (!parsed.success || data == null) return null;
       planId = (data['id'] as num?)?.toInt();
       description = data['description'] as String?;
+      apercu = lireApercuPlan(data['plan'] as String?);
     } on DioException catch (e) {
       final inner = e.error;
       final status = inner is ApiException ? inner.statusCode : e.response?.statusCode;
@@ -50,6 +53,12 @@ class PlanMasseRepository {
       // Les lots restent affichables, mais on signale que routes/équipements manquent.
       elementsError = ErrorHandler.messageOf(e);
     }
-    return PlanMasse(id: planId, description: description, elements: elements, elementsError: elementsError);
+    return PlanMasse(
+      id: planId,
+      description: description,
+      elements: elements,
+      elementsError: elementsError,
+      apercu: apercu,
+    );
   }
 }

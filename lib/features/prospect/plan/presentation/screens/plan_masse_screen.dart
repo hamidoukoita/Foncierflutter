@@ -9,6 +9,7 @@ import 'package:flutter_mobile_prospect_agent/features/prospect/catalogue/domain
 import 'package:flutter_mobile_prospect_agent/features/prospect/catalogue/presentation/controllers/catalogue_provider.dart';
 import 'package:flutter_mobile_prospect_agent/features/prospect/plan/domain/plan_masse.dart';
 import 'package:flutter_mobile_prospect_agent/features/prospect/plan/presentation/widgets/plan_masse_view.dart';
+import 'package:flutter_mobile_prospect_agent/features/prospect/plan/presentation/widgets/plan_palette.dart';
 import 'package:flutter_mobile_prospect_agent/features/prospect/presentation/reservation_actions.dart';
 import 'package:flutter_mobile_prospect_agent/features/prospect/providers/prospect_data_providers.dart';
 import 'package:flutter_mobile_prospect_agent/shared/widgets/detail_kit.dart';
@@ -64,7 +65,7 @@ class _PlanMasseScreenState extends ConsumerState<PlanMasseScreen> {
       backgroundColor: AppColors.backgroundOffWhite,
       appBar: AppBar(
         title: Text(
-          programme != null ? 'Plan de  : ${programme.nom}' : 'Plan ',
+          programme != null ? 'Plan de ${programme.nom}' : 'Plan de la cité',
           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
         ),
       ),
@@ -86,7 +87,7 @@ class _PlanMasseScreenState extends ConsumerState<PlanMasseScreen> {
               title: 'Plan non disponible',
               message: lots.isEmpty
                   ? 'Aucun lot n\'a encore été publié pour cette cité.'
-                  : 'La société n\'a pas encore dessiné le plan . Vous pouvez consulter la liste des lots.',
+                  : 'La société n\'a pas encore dessiné le plan de la cité. Vous pouvez consulter la liste des lots.',
             );
           }
           final elements = (planAsync.valueOrNull?.elements ??
@@ -153,10 +154,13 @@ class _PlanMasseScreenState extends ConsumerState<PlanMasseScreen> {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(24),
                     child: ColoredBox(
-                      color: const Color(0xFFF8F7F2),
+                      color: PlanPalette.page,
                       child: PlanMasseView(
                         lots: shapes,
                         elements: elements,
+                        fond: planAsync.valueOrNull?.fond,
+                        pixelsParMetre: planAsync.valueOrNull?.pixelsParMetre,
+                        nomCite: programme?.nom,
                         selectedLotId: _selectedId,
                         filtre: _filtre,
                         onLotTap: (lot) =>

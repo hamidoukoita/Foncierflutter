@@ -14,6 +14,7 @@ import 'package:flutter_mobile_prospect_agent/features/prospect/localisation/dom
 import 'package:flutter_mobile_prospect_agent/features/prospect/localisation/localisation_routes.dart';
 import 'package:flutter_mobile_prospect_agent/features/prospect/localisation/presentation/widgets/localisation_preview_card.dart';
 import 'package:flutter_mobile_prospect_agent/features/prospect/localisation/presentation/controllers/localisation_providers.dart';
+import 'package:flutter_mobile_prospect_agent/features/prospect/plan/domain/apercu_plan.dart';
 import 'package:flutter_mobile_prospect_agent/features/prospect/plan/domain/plan_masse.dart';
 import 'package:flutter_mobile_prospect_agent/features/prospect/plan/presentation/widgets/legende_plan.dart';
 import 'package:flutter_mobile_prospect_agent/features/prospect/plan/presentation/widgets/plan_masse_view.dart';
@@ -231,6 +232,7 @@ class ProgrammeDetailScreen extends ConsumerWidget {
                         .where((e) => e.visible)
                         .toList() ??
                     const [],
+                fond: planAsync.valueOrNull?.fond,
                 lotsCount: lots.length,
                 onOpenPlan: () =>
                     context.push('/prospect/programmes/$programmeId/plan'),
@@ -340,12 +342,14 @@ class _CommoditesGrid extends StatelessWidget {
 class _PlanPreview extends StatelessWidget {
   final List<PlanLotShape> lots;
   final List<PlanElement> elements;
+  final FondPlan? fond;
   final int lotsCount;
   final VoidCallback onOpenPlan;
 
   const _PlanPreview({
     required this.lots,
     required this.elements,
+    this.fond,
     required this.lotsCount,
     required this.onOpenPlan,
   });
@@ -391,7 +395,7 @@ class _PlanPreview extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.all(AppSpacing.sm),
                   child: PlanMiniature(
-                      lots: lots, elements: elements, showLabels: false),
+                      lots: lots, elements: elements, fond: fond, showLabels: false),
                 ),
               if (lots.isNotEmpty)
                 Positioned(
